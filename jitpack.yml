@@ -1,0 +1,8 @@
+jdk:
+  - openjdk17
+
+before_install:
+  - sdkmanager "platforms;android-37"
+
+install:
+  - bash gradlew :spotlight:publishReleasePublicationToMavenLocal --no-configuration-cache
