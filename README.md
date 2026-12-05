@@ -13,7 +13,7 @@ maven { url = uri("https://jitpack.io") }
 在应用模块的 `build.gradle.kts` 中，将以下依赖加到 `dependencies` 中。
 
 ```kotlin
-implementation("com.github.Coooooooooool.FollowMe:spotlight:v1.0.0")
+implementation("com.github.Coooooooooool:FollowMe:v1.0.0")
 ```
 
 版本构建结果可在 [JitPack 项目页](https://jitpack.io/#Coooooooooool/FollowMe/v1.0.0) 查看。
