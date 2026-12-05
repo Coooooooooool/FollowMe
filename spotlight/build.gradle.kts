@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "com.eric.followme.spotlight"
-    compileSdk { version = release(37) }
+    compileSdk { version = release(34) }
 
     defaultConfig { minSdk = 24 }
 
@@ -23,8 +23,8 @@ android {
 
 dependencies {
     // Keep the published library self-contained instead of relying on the host project's version catalog.
-    api("androidx.appcompat:appcompat:1.8.0")
-    implementation("androidx.core:core-ktx:1.19.1")
+    api("androidx.appcompat:appcompat:1.7.0")
+    implementation("androidx.core:core-ktx:1.13.1")
 }
 
 publishing {
