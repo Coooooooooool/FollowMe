@@ -1,6 +1,6 @@
 # Spotlight 使用文档
 
-Spotlight 是基于 Kotlin 和 Android View 的新手引导库，同时提供 Java 友好的配置和步骤 API。支持单控件和多步骤引导、圆形/圆角矩形镂空、自动定位气泡、箭头、过渡动画、全局默认配置、单步覆盖、事件回调及完成状态持久化。
+Spotlight 是基于 Kotlin 和 Android View 的新手引导库，同时提供 Java 友好的配置和步骤 API。支持单控件和多步骤引导、圆形/圆角矩形镂空、自动或手动定位气泡、箭头、过渡动画、全局默认配置、单步覆盖、事件回调及完成状态持久化。
 
 ## 1. 基本概念
 
@@ -38,12 +38,13 @@ guide.options = GuideOptions(
     overlayColor = 0xCC101820.toInt(),
     nextText = "继续", previousText = "返回", skipText = "稍后跳过", finishText = "开始使用",
     showArrow = true,
+    bubblePosition = BubblePosition.BELOW,
     animationDurationMillis = 280L
 )
 
 val steps = listOf(
     GuideStep(searchView, "搜索", "搜索地点。"),
-    GuideStep(profileView, "个人资料", "管理账号。", shape = GuideStep.Shape.CIRCLE, paddingDp = 7f)
+    GuideStep(profileView, "个人资料", "管理账号。", shape = GuideStep.Shape.CIRCLE, paddingDp = 7f, bubblePosition = BubblePosition.ABOVE)
 )
 searchView.post { guide.start(steps) }
 ```
@@ -67,6 +68,7 @@ guide.setOptions(new GuideOptionsBuilder()
     .setSkipText("跳过")
     .setFinishText("完成")
     .setShowArrow(true)
+    .setBubblePosition(BubblePosition.BELOW)
     .setAnimationDurationMillis(280L)
     .build());
 
@@ -74,7 +76,7 @@ View search = findViewById(R.id.search);
 View profile = findViewById(R.id.profile);
 List<GuideStep> steps = Arrays.asList(
     GuideStepFactory.create(search, "搜索", "搜索地点"),
-    GuideStepFactory.create(profile, "个人资料", "管理账号", GuideStep.Shape.CIRCLE)
+    GuideStepFactory.createWithBubblePosition(profile, "个人资料", "管理账号", BubblePosition.ABOVE)
 );
 search.post(() -> guide.start(steps, () -> Log.d("Guide", "finished")));
 ```
@@ -91,12 +93,12 @@ guide.setListener(new GuideListener() {
 
 `GuideOptionsBuilder` 和 `GuideStepFactory` 已包含在库中。单步工厂提供简便重载，以及包含全部可覆盖参数的完整重载。Java 传 `null` 表示该项继承全局选项。
 
-完整单步覆盖工厂参数顺序为：`target, title, description, shape, paddingDp, cornerRadiusDp, allowTargetClick, overlayColor, nextText, previousText, skipText, finishText, showArrow, advanceOnTargetClick, animationDurationMillis`。不覆盖的对象参数传 `null`；数值型 padding/corner/duration 也可传 `null`。例如仅覆盖留白：
+完整单步覆盖工厂参数顺序为：`target, title, description, shape, paddingDp, cornerRadiusDp, allowTargetClick, overlayColor, nextText, previousText, skipText, finishText, showArrow, advanceOnTargetClick, animationDurationMillis, bubblePosition`。不覆盖的对象参数传 `null`；数值型 padding/corner/duration 也可传 `null`。例如仅覆盖留白：
 
 ```java
 GuideStep custom = GuideStepFactory.create(
     search, "搜索", "说明", null, 12f, null,
-    null, null, null, null, null, null, null, null, null
+    null, null, null, null, null, null, null, null, null, null
 );
 ```
 
@@ -114,6 +116,7 @@ GuideStep custom = GuideStepFactory.create(
 | skipText | CharSequence | 跳过 | 跳过按钮 |
 | finishText | CharSequence | 完成 | 最后步骤按钮 |
 | showArrow | Boolean | true | 显示气泡箭头 |
+| bubblePosition | BubblePosition | AUTO | 自动选择、指定上方或指定下方 |
 | advanceOnTargetClick | Boolean | false | 转发点击后前进 |
 | animationDurationMillis | Long | 240L | 高亮移动时长，毫秒 |
 
@@ -130,6 +133,7 @@ GuideStep custom = GuideStepFactory.create(
 | overlayColor | 单步遮罩颜色 |
 | nextText / previousText / skipText / finishText | 单步按钮文案 |
 | showArrow | 单步箭头开关 |
+| bubblePosition | 单步气泡位置，省略时继承全局值 |
 | advanceOnTargetClick | 单步点击后前进开关 |
 | animationDurationMillis | 单步动画时长 |
 
@@ -158,7 +162,8 @@ if (!guide.isCompleted()) root.post { guide.start(steps) }
 
 ## 9. 定位、动画与目标点击
 
-- 气泡自动选择目标上方或下方，并限制在 Activity 内容区域内。
+- `BubblePosition.AUTO` 根据目标上下的空间自动选择位置。单步可以用 `AUTO` 覆盖全局固定位置。
+- `BubblePosition.ABOVE` 和 `BubblePosition.BELOW` 分别指定目标上方和下方。空间不足时，气泡会向 Activity 内容区域内调整，可能与高亮区域重叠。箭头方向随指定侧变化。
 - 页面布局或滚动造成目标边界变化时重新定位，并移除监听。
 - 每一步调用 `requestRectangleOnScreen` 请求滚动容器显示目标。
 - 遮罩淡入 220ms、完成淡出 180ms；高亮切换时长由 `animationDurationMillis` 控制。
@@ -180,4 +185,4 @@ if (!guide.isCompleted()) root.post { guide.start(steps) }
 .\gradlew.bat :spotlight:assembleRelease
 ```
 
-AAR 输出在 `spotlight/build/outputs/aar/spotlight-release.aar`。直接引入 AAR 时需自行配置 AndroidX 传递依赖；当前未配置 Maven 发布。当前环境 Android SDK 路径不存在，无法完成编译和设备验证。自定义 Path、长文滚动气泡、RecyclerView 未绑定目标和完整触摸穿透未实现。
+AAR 输出在 `spotlight/build/outputs/aar/spotlight-release.aar`。直接引入 AAR 时需自行配置 AndroidX 传递依赖。通过 JitPack 接入时，Gradle 会解析传递依赖。自定义 Path、长文滚动气泡、RecyclerView 未绑定目标和完整触摸穿透未实现。

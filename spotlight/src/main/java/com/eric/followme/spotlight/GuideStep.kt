@@ -2,8 +2,11 @@ package com.eric.followme.spotlight
 
 import android.view.View
 
+/** Vertical placement of the guide bubble relative to the highlighted target. */
+enum class BubblePosition { AUTO, ABOVE, BELOW }
+
 /** Describes one target and its spotlight message. */
-data class GuideStep(
+data class GuideStep @JvmOverloads constructor(
     val target: View,
     val title: CharSequence,
     val description: CharSequence,
@@ -18,13 +21,14 @@ data class GuideStep(
     val finishText: CharSequence? = null,
     val showArrow: Boolean? = null,
     val advanceOnTargetClick: Boolean? = null,
-    val animationDurationMillis: Long? = null
+    val animationDurationMillis: Long? = null,
+    val bubblePosition: BubblePosition? = null
 ) {
     enum class Shape { CIRCLE, ROUNDED_RECT }
 }
 
 /** Defaults shared by every step. A non-null GuideStep value overrides this option. */
-data class GuideOptions(
+data class GuideOptions @JvmOverloads constructor(
     val shape: GuideStep.Shape = GuideStep.Shape.ROUNDED_RECT,
     val paddingDp: Float = 8f,
     val cornerRadiusDp: Float = 16f,
@@ -36,5 +40,6 @@ data class GuideOptions(
     val finishText: CharSequence = "完成",
     val showArrow: Boolean = true,
     val advanceOnTargetClick: Boolean = false,
-    val animationDurationMillis: Long = 240L
+    val animationDurationMillis: Long = 240L,
+    val bubblePosition: BubblePosition = BubblePosition.AUTO
 )

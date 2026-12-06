@@ -290,7 +290,11 @@ private class GuideOverlayView(context: Context) : FrameLayout(context) {
         val below = height - hole.bottom
         lp.gravity = Gravity.TOP or Gravity.START
         lp.leftMargin = margin
-        bubbleBelow = below >= measured + dp(24) || below >= hole.top
+        bubbleBelow = when (step?.bubblePosition ?: options.bubblePosition) {
+            BubblePosition.AUTO -> below >= measured + dp(24) || below >= hole.top
+            BubblePosition.ABOVE -> false
+            BubblePosition.BELOW -> true
+        }
         val desiredTop = if (bubbleBelow) hole.bottom.toInt() + dp(18) else hole.top.toInt() - measured - dp(18)
         lp.topMargin = desiredTop.coerceIn(dp(12), maxOf(dp(12), height-measured-dp(12)))
         bubble.layoutParams = lp

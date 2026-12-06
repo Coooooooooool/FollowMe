@@ -10,6 +10,15 @@ object GuideStepFactory {
         GuideStep(target, title, description, shape)
 
     @JvmStatic
+    fun createWithBubblePosition(
+        target: View,
+        title: CharSequence,
+        description: CharSequence,
+        bubblePosition: BubblePosition
+    ): GuideStep = GuideStep(target, title, description, bubblePosition = bubblePosition)
+
+    @JvmStatic
+    @JvmOverloads
     fun create(
         target: View,
         title: CharSequence,
@@ -25,10 +34,11 @@ object GuideStepFactory {
         finishText: CharSequence?,
         showArrow: Boolean?,
         advanceOnTargetClick: Boolean?,
-        animationDurationMillis: Long?
+        animationDurationMillis: Long?,
+        bubblePosition: BubblePosition? = null
     ) = GuideStep(
         target, title, description, shape, paddingDp, cornerRadiusDp, allowTargetClick,
         overlayColor, nextText, previousText, skipText, finishText, showArrow,
-        advanceOnTargetClick, animationDurationMillis
+        advanceOnTargetClick, animationDurationMillis, bubblePosition
     )
 }

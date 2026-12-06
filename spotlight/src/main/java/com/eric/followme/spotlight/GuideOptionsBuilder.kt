@@ -14,6 +14,7 @@ class GuideOptionsBuilder {
     private var showArrow = true
     private var advanceOnTargetClick = false
     private var animationDurationMillis = 240L
+    private var bubblePosition = BubblePosition.AUTO
 
     fun setShape(value: GuideStep.Shape) = apply { shape = value }
     fun setPaddingDp(value: Float) = apply { paddingDp = value }
@@ -28,9 +29,11 @@ class GuideOptionsBuilder {
     fun setAdvanceOnTargetClick(value: Boolean) = apply { advanceOnTargetClick = value }
     fun setAnimationDurationMillis(value: Long) = apply { animationDurationMillis = value }
 
+    fun setBubblePosition(value: BubblePosition) = apply { bubblePosition = value }
+
     fun build() = GuideOptions(
         shape, paddingDp, cornerRadiusDp, allowTargetClick, overlayColor,
         nextText, previousText, skipText, finishText, showArrow,
-        advanceOnTargetClick, animationDurationMillis
+        advanceOnTargetClick, animationDurationMillis, bubblePosition
     )
 }
